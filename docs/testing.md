@@ -73,3 +73,11 @@ Specs: auth round trip, protected-page redirect, Arabic RTL default (desktop and
 upload → analysis → accept recommendation → forecast → what-if on the synthetic demo file;
 rejected file type; another user cannot open a workspace; target role → skills → gap → plan
 progress; user-added opportunity with its source link.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every push and pull request:
+
+- **backend**: ruff, migration up/down, pytest, offline evals;
+- **frontend**: type check, lint, unit tests, build;
+- **e2e**: API and web started fresh, then the Playwright suite.
