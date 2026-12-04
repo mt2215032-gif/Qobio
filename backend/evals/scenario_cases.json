@@ -1,0 +1,12 @@
+{
+  "description": "What-if parameter extraction. A direction that is not stated must not be guessed.",
+  "cases": [
+    {"text": "لو زودت السعر 10%", "params": {"price_change_pct": 10}},
+    {"text": "لو رفعت الأسعار ١٠٪ والمبيعات قلت ٥٪", "params": {"price_change_pct": 10, "volume_change_pct": -5}},
+    {"text": "What if I cut prices by 15% and volume increases 20%?", "params": {"price_change_pct": -15, "volume_change_pct": 20}},
+    {"text": "if my supplier raises the cost by 8%", "params": {"unit_cost_change_pct": 8}},
+    {"text": "لو سعر الشراء زاد 12%", "params": {"unit_cost_change_pct": 12}},
+    {"text": "what about price 10%?", "params": {}},
+    {"text": "لو نزلت السعر 5% والمبيعات زادت 10% والتكلفة زادت 2%", "params": {"price_change_pct": -5, "volume_change_pct": 10, "unit_cost_change_pct": 2}}
+  ]
+}

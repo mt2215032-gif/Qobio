@@ -1,0 +1,15 @@
+{
+  "description": "AI explanations checked against computed facts. 'ok' is whether the verifier must accept it.",
+  "facts": {"totals": {"revenue": 125430.5, "transactions": 812}, "comparison": {"change_pct": -12.4}, "products": {"top": [{"name": "Tea", "revenue": 40210.0, "share_pct": 32.1}]}},
+  "cases": [
+    {"text": "Revenue was 125,430.5 EGP across 812 transactions, down 12.4% from the previous period.", "ok": true},
+    {"text": "Tea brought in 40,210 EGP, about 32.1% of revenue.", "ok": true},
+    {"text": "إيراداتك كانت 125,430.5 جنيه، وده أقل بنسبة 12.4% من الفترة اللي قبلها.", "ok": true},
+    {"text": "Your top 3 products matter most.", "ok": true},
+    {"text": "Revenue was 130,000 EGP.", "ok": false},
+    {"text": "Profit grew 18% this month.", "ok": false},
+    {"text": "Sales will reach 150 thousand next month.", "ok": false},
+    {"text": "Read more at https://example.com/tips", "ok": false},
+    {"text": "إيراداتك هتوصل ٢٠٠ ألف الشهر الجاي", "ok": false}
+  ]
+}

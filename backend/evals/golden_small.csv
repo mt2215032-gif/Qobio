@@ -1,0 +1,7 @@
+date,product,quantity,unit_price,unit_cost
+2024-03-01,Tea,2,50,30
+2024-03-01,Rice,1,100,110
+2024-03-02,Tea,3,50,30
+bad-date,Tea,1,50,30
+2024-03-03,Sugar,n/a,20,10
+2024-03-03,Sugar,4,20,10

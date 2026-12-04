@@ -1,0 +1,94 @@
+{
+ "description": "Labelled requests for intent routing. Written by the Qubico team for evaluation; not user data.",
+ "cases": [
+  {
+   "text": "حلل مبيعاتي للشهر اللي فات",
+   "intent": "business_analysis",
+   "focus": null
+  },
+  {
+   "text": "عايز أعرف أكتر منتج بيكسبني فلوس",
+   "intent": "business_analysis",
+   "focus": "profit"
+  },
+  {
+   "text": "Analyse my sales data",
+   "intent": "business_analysis",
+   "focus": null
+  },
+  {
+   "text": "Which products are low on stock?",
+   "intent": "business_analysis",
+   "focus": "inventory"
+  },
+  {
+   "text": "توقع المبيعات للشهور الجاية",
+   "intent": "forecasting"
+  },
+  {
+   "text": "Forecast next month's revenue",
+   "intent": "forecasting"
+  },
+  {
+   "text": "لو زودت السعر 10% إيه اللي هيحصل للربح؟",
+   "intent": "what_if"
+  },
+  {
+   "text": "What if I raise prices by 5% and sales drop 3%?",
+   "intent": "what_if"
+  },
+  {
+   "text": "هل الملف بتاعي فيه أخطاء أو بيانات ناقصة؟",
+   "intent": "data_quality"
+  },
+  {
+   "text": "Check my file for missing values and duplicates",
+   "intent": "data_quality"
+  },
+  {
+   "text": "إيه المهارات اللي ناقصاني عشان أبقى محلل بيانات؟",
+   "intent": "skills_gap",
+   "role_key": "data_analyst"
+  },
+  {
+   "text": "What skills am I missing to become a frontend developer?",
+   "intent": "skills_gap",
+   "role_key": "frontend_developer"
+  },
+  {
+   "text": "اعملي خطة تعلم عشان أبقى باك اند ديفلوبر",
+   "intent": "learning_plan",
+   "role_key": "backend_developer"
+  },
+  {
+   "text": "Make me a learning plan for UI/UX design",
+   "intent": "learning_plan",
+   "role_key": "ui_ux_designer"
+  },
+  {
+   "text": "دورلي على تدريب في التسويق الرقمي",
+   "intent": "opportunities"
+  },
+  {
+   "text": "Find me internships in data analysis",
+   "intent": "opportunities"
+  },
+  {
+   "text": "ساعدني أكتب السي في بتاعي",
+   "intent": "cv_help"
+  },
+  {
+   "text": "Help me prepare for a job interview",
+   "intent": "interview_practice"
+  },
+  {
+   "text": "مش عارف أختار مجال إيه أشتغل فيه",
+   "intent": "career_guidance"
+  },
+  {
+   "text": "How do I upload my sales file?",
+   "intent": "platform_help"
+  }
+ ],
+ "note": "focus null means a general sales overview."
+}
