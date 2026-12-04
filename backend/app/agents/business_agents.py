@@ -62,26 +62,32 @@ def resolve_workspace(ctx: AgentContext) -> None:
 
 
 def resolve_dataset(ctx: AgentContext, *, allow_unmapped: bool = False) -> None:
+    """Uses the newest dataset that is ready. A newer upload that still needs
+    column confirmation is mentioned, not silently skipped."""
     workspace: BusinessWorkspace = ctx.state.results["workspace"]
-    dataset = ctx.db.scalar(
-        select(UploadedDataset)
-        .where(UploadedDataset.workspace_id == workspace.id)
-        .order_by(UploadedDataset.created_at.desc())
-        .limit(1)
+    newest_first = (
+        select(UploadedDataset).where(UploadedDataset.workspace_id == workspace.id).order_by(UploadedDataset.created_at.desc())
     )
-    if dataset is None:
+    latest = ctx.db.scalar(newest_first.limit(1))
+    if latest is None:
         raise NeedsInput(
             "dataset_required",
             ctx.tr("dataset_required", workspace=workspace.name),
             actions=[{"label": ctx.tr("a_upload"), "href": f"/business/{workspace.id}?tab=data"}],
         )
-    if dataset.status != "ready" and not allow_unmapped:
+    if allow_unmapped or latest.status == "ready":
+        ctx.state.results["dataset"] = latest
+        return
+    ready = ctx.db.scalar(newest_first.where(UploadedDataset.status == "ready").limit(1))
+    if ready is None:
         raise NeedsInput(
             "mapping_required",
-            ctx.tr("mapping_required", file=dataset.original_filename),
-            actions=[{"label": ctx.tr("a_mapping"), "href": f"/business/{workspace.id}/datasets/{dataset.id}"}],
+            ctx.tr("mapping_required", file=latest.original_filename),
+            actions=[{"label": ctx.tr("a_mapping"), "href": f"/business/{workspace.id}/datasets/{latest.id}"}],
         )
-    ctx.state.results["dataset"] = dataset
+    ctx.state.results["dataset"] = ready
+    ctx.state.limitations.append(ctx.tr("lim_newer_unmapped", used=ready.original_filename, pending=latest.original_filename))
+    ctx.next_step("a_mapping", f"/business/{workspace.id}/datasets/{latest.id}")
 
 
 def _dataset_limitations(ctx: AgentContext, result: dict[str, Any]) -> None:

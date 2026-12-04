@@ -1,0 +1,175 @@
+@import "tailwindcss";
+
+/*
+ * Qubico design tokens.
+ * Palette: warm papyrus surfaces, deep Nile ink, a teal primary, a clay
+ * accent and a saffron highlight. Chart series colours were checked with a
+ * colour-vision-deficiency validator on both surfaces (see docs/design-system.md).
+ */
+:root {
+  --surface: #fbf8f2;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f3ede1;
+  --line: #e2d9c7;
+  --line-strong: #cbbfa8;
+  --ink: #13201f;
+  --ink-soft: #33423f;
+  --ink-muted: #5b6763;
+  --primary: #00695a;
+  --primary-hover: #00574b;
+  --primary-ink: #ffffff;
+  --primary-wash: #e2f1ec;
+  --accent: #b44a26;
+  --accent-wash: #f8e7df;
+  --highlight: #e0a526;
+  --highlight-wash: #fbf0d6;
+  --good: #2c7a4b;
+  --good-wash: #e3f1e8;
+  --warn: #8f5a00;
+  --warn-wash: #fbefd5;
+  --bad: #b3261e;
+  --bad-wash: #fbe4e2;
+  --focus: #e0a526;
+  /* chart */
+  --series-1: #008c76;
+  --series-2: #c4532d;
+  --chart-grid: #e7dfcf;
+  --chart-axis: #5b6763;
+  --shadow: 0 1px 0 rgb(19 32 31 / 0.04), 0 8px 24px -12px rgb(19 32 31 / 0.18);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --surface: #13201f;
+  --surface-raised: #1a2a28;
+  --surface-sunken: #0f1a19;
+  --line: #2a3b38;
+  --line-strong: #3d524e;
+  --ink: #f2ede3;
+  --ink-soft: #d5d0c5;
+  --ink-muted: #a3aea9;
+  --primary: #3fb8a3;
+  --primary-hover: #5cc8b4;
+  --primary-ink: #0d1716;
+  --primary-wash: #16352f;
+  --accent: #e7845f;
+  --accent-wash: #3a2219;
+  --highlight: #f0bd4f;
+  --highlight-wash: #3a2f15;
+  --good: #6cc592;
+  --good-wash: #16301f;
+  --warn: #f0bd4f;
+  --warn-wash: #352a10;
+  --bad: #f08a80;
+  --bad-wash: #3b1a17;
+  --focus: #f0bd4f;
+  --series-1: #1fa090;
+  --series-2: #dd7048;
+  --chart-grid: #253633;
+  --chart-axis: #a3aea9;
+  --shadow: 0 1px 0 rgb(0 0 0 / 0.2), 0 10px 30px -12px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-raised: var(--surface-raised);
+  --color-sunken: var(--surface-sunken);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-muted: var(--ink-muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-wash: var(--primary-wash);
+  --color-accent: var(--accent);
+  --color-accent-wash: var(--accent-wash);
+  --color-highlight: var(--highlight);
+  --color-highlight-wash: var(--highlight-wash);
+  --color-good: var(--good);
+  --color-good-wash: var(--good-wash);
+  --color-warn: var(--warn);
+  --color-warn-wash: var(--warn-wash);
+  --color-bad: var(--bad);
+  --color-bad-wash: var(--bad-wash);
+  --font-sans: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-display: "Reem Kufi", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --radius-card: 14px;
+  --shadow-card: var(--shadow);
+}
+
+html {
+  background: var(--surface);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  min-height: 100dvh;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+}
+
+/* Numbers line up in tables and cards in both scripts. */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Isometric cube lattice — the Qubico motif, used sparingly behind heroes. */
+.lattice {
+  background-image:
+    linear-gradient(30deg, var(--line) 1px, transparent 1px),
+    linear-gradient(150deg, var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 48px 28px;
+  background-position: 0 0, 0 0, 24px 0;
+}
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  background: var(--ink);
+  color: var(--surface);
+  border-radius: 8px;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

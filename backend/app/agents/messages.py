@@ -152,6 +152,10 @@ _M: dict[str, dict[str, str]] = {
         "en": "Net profit is not calculated: operating expenses (rent, salaries, utilities) are not in a sales file.",
         "ar": "صافي الربح مش محسوب: المصاريف التشغيلية (إيجار، مرتبات، كهرباء) مش موجودة في ملف المبيعات.",
     },
+    "lim_newer_unmapped": {
+        "en": "Results use “{used}”. The newer file “{pending}” is waiting for you to confirm its columns.",
+        "ar": "النتايج دي من «{used}». الملف الأحدث «{pending}» مستني تأكيد الأعمدة.",
+    },
     "lim_excluded": {
         "en": "{n} row(s) were excluded because the date or amount could not be read.",
         "ar": "اتشال {n} صف لأن التاريخ أو المبلغ مكانش مقروء.",
@@ -241,9 +245,19 @@ _M: dict[str, dict[str, str]] = {
 }
 
 
+# How currency codes are written inside Arabic sentences.
+CURRENCY_AR = {"EGP": "ج.م", "SAR": "ر.س", "AED": "د.إ", "USD": "دولار", "EUR": "يورو"}
+
+
+def currency_label(code: str, locale: str) -> str:
+    return CURRENCY_AR.get(code, code) if locale == "ar" else code
+
+
 def t(key: str, locale: str, **kwargs: Any) -> str:
     entry = _M[key]
     text = entry.get(locale) or entry["en"]
+    if "currency" in kwargs:
+        kwargs["currency"] = currency_label(str(kwargs["currency"]), locale)
     return text.format(**kwargs) if kwargs else text
 
 

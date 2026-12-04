@@ -26,3 +26,6 @@ next-env.d.ts
 # OS / editors
 .DS_Store
 *.log
+
+# Backend runtime data (uploaded files)
+backend/var/

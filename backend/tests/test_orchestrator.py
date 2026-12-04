@@ -212,3 +212,15 @@ def test_unbuilt_features_say_so(user_client):
     assert r["intent"] == "cv_help"
     assert r["status"] == "completed"
     assert "not available" in r["summary"].lower() or "isn't available" in r["summary"].lower()
+
+
+def test_newest_ready_dataset_is_used_when_latest_needs_mapping(user_client, shop):
+    pending = csv_bytes([["2024-01-01", "Tea", 120, 100]], ["Day", "Item", "Amount", "Cost"])
+    ds = upload(user_client, shop["ws"], "pending.csv", pending).json()
+    assert ds["status"] == "needs_mapping"
+    r = ask(user_client, "Analyse my sales", locale="en")["response"]
+    assert r["status"] == "completed"
+    limits = next(s for s in r["sections"] if s["kind"] == "limitations")
+    assert any("pending.csv" in i["text"] for i in limits["items"])
+    steps = next(s for s in r["sections"] if s["kind"] == "next_steps")
+    assert any(ds["id"] in i["href"] for i in steps["items"])

@@ -13,6 +13,7 @@ def _fmt(value: float) -> str:
 
 
 def build_recommendations(overview: dict[str, Any], currency: str) -> list[dict[str, Any]]:
+    currency_ar = {"EGP": "ج.م", "SAR": "ر.س", "AED": "د.إ", "USD": "دولار", "EUR": "يورو"}.get(currency, currency)
     recs: list[dict[str, Any]] = []
     if overview.get("status") != "ok":
         return recs
@@ -65,7 +66,7 @@ def build_recommendations(overview: dict[str, Any], currency: str) -> list[dict[
                 f"{currency}. Check whether the drop comes from fewer transactions or smaller baskets, and from which "
                 "products, before changing prices.",
                 "body_ar": f"الإيرادات نزلت من {_fmt(comparison['previous_revenue'])} لـ {_fmt(comparison['current_revenue'])} "
-                f"{currency}. اعرف الأول النزول جاي من قلة عدد العمليات ولا صغر قيمة الفاتورة، ومن أنهي منتجات، "
+                f"{currency_ar}. اعرف الأول النزول جاي من قلة عدد العمليات ولا صغر قيمة الفاتورة، ومن أنهي منتجات، "
                 "قبل ما تغيّر الأسعار.",
                 "evidence": {
                     k: comparison[k]
@@ -87,7 +88,7 @@ def build_recommendations(overview: dict[str, Any], currency: str) -> list[dict[
                 "body_en": f"These products lost {_fmt(loss)} {currency} in gross profit over the period "
                 f"({', '.join(p['name'] for p in losers[:3])}). Check the recorded costs first; if they are right, "
                 "review the selling price or supplier price.",
-                "body_ar": f"المنتجات دي خسّرت {_fmt(loss)} {currency} من مجمل الربح خلال الفترة ({names}). "
+                "body_ar": f"المنتجات دي خسّرت {_fmt(loss)} {currency_ar} من مجمل الربح خلال الفترة ({names}). "
                 "راجع التكلفة المسجلة الأول؛ لو صح، راجع سعر البيع أو سعر المورد.",
                 "evidence": {"products": losers[:5], "observed_gross_loss": loss},
             }

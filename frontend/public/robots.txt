@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /assistant
+Disallow: /career
+Disallow: /business
+Disallow: /settings
+Disallow: /api/

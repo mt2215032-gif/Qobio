@@ -1,0 +1,47 @@
+# Local stack: PostgreSQL + API + web. Open http://localhost:3000
+# Development settings (plain HTTP, AI off). For production see docs/deployment.md.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: qubico
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-qubico_dev}
+      POSTGRES_DB: qubico
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qubico -d qubico"]
+      interval: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql+psycopg://qubico:${POSTGRES_PASSWORD:-qubico_dev}@db:5432/qubico
+      COOKIE_SECURE: "false"
+      FRONTEND_BASE_URL: http://localhost:3000
+      EMAIL_BACKEND: console
+      LLM_PROVIDER: ${LLM_PROVIDER:-none}
+      # Only read when LLM_PROVIDER=anthropic. Passed through from your shell; never commit it.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    volumes:
+      - uploads:/data/uploads
+    # Not published: the browser reaches the API through the web app's /api proxy.
+    expose: ["8000"]
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        BACKEND_URL: http://backend:8000
+    depends_on: [backend]
+    ports:
+      - "3000:3000"
+
+volumes:
+  db-data:
+  uploads:
