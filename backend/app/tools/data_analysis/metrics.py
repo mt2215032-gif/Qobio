@@ -30,7 +30,7 @@ def clean_label(value: Any, limit: int = 80) -> str:
 
 
 def money(x: float) -> float:
-    return round(float(x), 2)
+    return round(float(x), 2) + 0.0  # + 0.0 normalises -0.0 to 0.0
 
 
 def pct(numerator: float, denominator: float) -> float | None:

@@ -30,7 +30,18 @@ from app.models import (
 )
 from app.services import audit
 from app.services.storage import get_storage
-from app.tools.data_analysis import forecasting, ingest, mapping, metrics, profiling, recommendations, scenario
+from app.tools.data_analysis import (
+    associations,
+    customers,
+    forecasting,
+    ingest,
+    mapping,
+    metrics,
+    profiling,
+    recommendations,
+    reorder,
+    scenario,
+)
 
 # --------------------------------------------------------------------------
 # Workspaces
@@ -313,6 +324,54 @@ def run_scenario(db: Session, user: User, dataset_id: uuid.UUID, params: scenari
     result = scenario.run_scenario(_prepare(dataset), params)
     result["currency"] = db.get(BusinessWorkspace, dataset.workspace_id).currency
     run = _record_run(db, user, dataset, "scenario", params.model_dump(), result, started)
+    db.commit()
+    return run
+
+
+def _run_with_recommendations(
+    db: Session, user: User, dataset_id: uuid.UUID, kind: str, compute, build_recs
+) -> tuple[AnalysisRun, list[Recommendation]]:
+    dataset = get_dataset(db, user, dataset_id)
+    workspace = db.get(BusinessWorkspace, dataset.workspace_id)
+    started = time.perf_counter()
+    result = compute(_prepare(dataset))
+    result["currency"] = workspace.currency
+    run = _record_run(db, user, dataset, kind, {}, result, started)
+    recs = []
+    for rec in build_recs(result, workspace.currency):
+        row = Recommendation(workspace_id=dataset.workspace_id, analysis_run_id=run.id, **rec)
+        db.add(row)
+        recs.append(row)
+    db.commit()
+    return run, recs
+
+
+def run_customers(db: Session, user: User, dataset_id: uuid.UUID) -> tuple[AnalysisRun, list[Recommendation]]:
+    """RFM segments and the lapsing baseline (app/tools/data_analysis/customers.py)."""
+    return _run_with_recommendations(
+        db, user, dataset_id, "customers", customers.compute_customers, recommendations.build_customer_recommendations
+    )
+
+
+def run_associations(db: Session, user: User, dataset_id: uuid.UUID) -> tuple[AnalysisRun, list[Recommendation]]:
+    """Products bought together (app/tools/data_analysis/associations.py)."""
+    return _run_with_recommendations(
+        db,
+        user,
+        dataset_id,
+        "associations",
+        associations.compute_associations,
+        recommendations.build_association_recommendations,
+    )
+
+
+def run_reorder(db: Session, user: User, dataset_id: uuid.UUID, params: reorder.ReorderInput) -> AnalysisRun:
+    """Budget-constrained reorder plan. Produces a plan to review; it never places an order."""
+    dataset = get_dataset(db, user, dataset_id)
+    started = time.perf_counter()
+    result = reorder.optimise_reorder(_prepare(dataset), params)
+    result["currency"] = db.get(BusinessWorkspace, dataset.workspace_id).currency
+    run = _record_run(db, user, dataset, "reorder", params.model_dump(), result, started)
     db.commit()
     return run
 

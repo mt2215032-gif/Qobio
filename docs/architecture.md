@@ -22,8 +22,8 @@ Browser ──► Next.js (frontend, :3000) ──/api/*──► FastAPI (backe
 |---|---|
 | `app/api/routes/*` | HTTP layer: validation (Pydantic), auth, rate limits. No business logic. |
 | `app/services/*` | Ownership checks and persistence. Every query is scoped to the current user or workspace membership. |
-| `app/tools/data_analysis/*` | Ingest (CSV/XLSX, encodings, Arabic digits and dates), profiling and quality issues, column mapping, metrics, forecasting, scenarios, recommendations. Pure functions over DataFrames. |
-| `app/agents/*` | Intent routing, workflows, orchestrator, verification, message templates (AR/EN). |
+| `app/tools/data_analysis/*` | Ingest (CSV/XLSX, encodings, Arabic digits and dates), profiling and quality issues, column mapping, metrics, forecasting, scenarios, customer segments (`customers.py`), products bought together (`associations.py`), reorder optimisation (`reorder.py`, HiGHS via `scipy.optimize.milp`), recommendations. Pure functions over DataFrames. |
+| `app/agents/*` | Intent routing, workflows, orchestrator, verification, message templates (AR/EN). `intelligence_agents.py` holds the customer, bought-together and reorder workflows. |
 | `app/llm/*` | Provider-independent interface; Anthropic implementation; mock for tests only. |
 | `db/sql/*` | The schema, as SQL. See [database.md](database.md). |
 

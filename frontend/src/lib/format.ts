@@ -8,7 +8,9 @@ export const isolate = (text: string, locale: Locale) => (locale === "ar" ? `\u2
 
 export function fmtNumber(value: number | null | undefined, locale: Locale, digits = 0): string {
   if (value === null || value === undefined || Number.isNaN(value)) return "—";
-  return isolate(new Intl.NumberFormat(tag(locale), { maximumFractionDigits: digits, minimumFractionDigits: 0 }).format(value), locale);
+  // `+ 0` turns -0 into 0, so a rounded-away negative never shows as "-0".
+  const n = new Intl.NumberFormat(tag(locale), { maximumFractionDigits: digits, minimumFractionDigits: 0, signDisplay: "auto" }).format(value + 0);
+  return isolate(n === "-0" ? "0" : n, locale);
 }
 
 /** Auto-compact for axis ticks and tiles: 1,284 / 12.9K / 4.2M. */

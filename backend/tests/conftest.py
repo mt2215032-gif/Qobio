@@ -32,6 +32,7 @@ from app.main import create_app  # noqa: E402
 
 BACKEND = Path(__file__).resolve().parents[1]
 DEMO_CSV = BACKEND / "demo" / "demo_sales_synthetic.csv"
+DEMO_ORDERS_CSV = BACKEND / "demo" / "demo_orders_synthetic.csv"
 
 USER_TABLES = "users, business_workspaces, audit_events, llm_usage"
 

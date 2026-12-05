@@ -137,3 +137,79 @@ def build_recommendations(overview: dict[str, Any], currency: str) -> list[dict[
                 }
             )
     return recs
+
+
+def build_customer_recommendations(result: dict[str, Any], currency: str) -> list[dict[str, Any]]:
+    """Only proposed when the overdue rule did better than the base rate on past data."""
+    if result.get("status") != "ok":
+        return []
+    lapsing = result["lapsing"]
+    ev = lapsing["evaluation"]
+    share = lapsing["overdue_revenue_share_pct"] or 0
+    validated = (
+        ev.get("status") == "ok"
+        and ev["precision_pct"] is not None
+        and ev["base_rate_pct"] is not None
+        and ev["precision_pct"] > ev["base_rate_pct"]
+    )
+    if lapsing["overdue_customers"] == 0 or share < 5 or not validated:
+        return []
+    n = lapsing["overdue_customers"]
+    return [
+        {
+            "code": "contact_overdue_customers",
+            "title_en": f"{n} regular customers are overdue ({share}% of revenue)",
+            "title_ar": f"{n} عميل منتظم متأخرين عن عادتهم ({share}% من الإيرادات)",
+            "body_en": "These customers have gone more than twice their usual gap without buying. On your past data "
+            f"this rule was right {ev['precision_pct']}% of the time, against {ev['base_rate_pct']}% for a random "
+            "customer. Consider a personal check-in with the highest-spending ones before offering any discount.",
+            "body_ar": "العملاء دول عدّوا أكتر من ضعف المدة اللي بيشتروا فيها عادةً من غير ما يشتروا. على بياناتك القديمة "
+            f"القاعدة دي صدقت {ev['precision_pct']}% من المرات، مقابل {ev['base_rate_pct']}% لأي عميل عشوائي. "
+            "ممكن تبتدي بتواصل شخصي مع أعلاهم في الشراء قبل ما تفكر في أي خصم.",
+            "evidence": {
+                "overdue_customers": n,
+                "overdue_revenue": lapsing["overdue_revenue"],
+                "overdue_revenue_share_pct": share,
+                "precision_pct": ev["precision_pct"],
+                "base_rate_pct": ev["base_rate_pct"],
+                "currency": currency,
+            },
+        }
+    ]
+
+
+def build_association_recommendations(result: dict[str, Any], currency: str) -> list[dict[str, Any]]:
+    """Proposes testing the strongest pair that held up on later orders and is available."""
+    if result.get("status") != "ok":
+        return []
+    usable = [
+        r
+        for r in result["rules"]
+        if r["holdout_verdict"] == "held_up" and r["suggested_availability"] in ("in_stock", "sold_recently")
+    ]
+    if not usable:
+        return []
+    r = usable[0]
+    a, b = r["if_bought"], r["also_bought"]
+    return [
+        {
+            "code": "test_product_pairing",
+            "title_en": f"Customers who buy “{a}” often also buy “{b}”",
+            "title_ar": f"اللي بيشتري «{a}» غالبًا بيشتري «{b}» كمان",
+            "body_en": f"{r['confidence_pct']}% of orders with “{a}” also had “{b}”, against {r['baseline_pct']}% of all "
+            "orders, and the pattern held on later orders. Try placing them together or suggesting one with the "
+            "other for a few weeks, then compare sales. A bundle discount is optional: check both margins first.",
+            "body_ar": f"{r['confidence_pct']}% من الطلبات اللي فيها «{a}» كان فيها «{b}»، مقابل {r['baseline_pct']}% من كل "
+            "الطلبات، والنمط ده اتكرر في الطلبات الأحدث. جرّب تحطهم جنب بعض أو تقترح واحد مع التاني كام أسبوع "
+            "وقارن المبيعات. خصم الباقة اختياري: راجع هامش ربح الاتنين الأول.",
+            "evidence": {
+                "if_bought": a,
+                "also_bought": b,
+                "orders_together": r["orders_together"],
+                "confidence_pct": r["confidence_pct"],
+                "baseline_pct": r["baseline_pct"],
+                "lift": r["lift"],
+                "holdout_confidence_pct": r["holdout"]["confidence_pct"],
+            },
+        }
+    ]

@@ -224,3 +224,49 @@ def test_newest_ready_dataset_is_used_when_latest_needs_mapping(user_client, sho
     assert any("pending.csv" in i["text"] for i in limits["items"])
     steps = next(s for s in r["sections"] if s["kind"] == "next_steps")
     assert any(ds["id"] in i["href"] for i in steps["items"])
+
+
+# ------------------------------------------------- customers, pairs, reorder
+@pytest.fixture
+def orders_shop(user_client, workspace):
+    from tests.conftest import DEMO_ORDERS_CSV
+
+    ds = upload(user_client, workspace["id"], "orders.csv", DEMO_ORDERS_CSV.read_bytes()).json()
+    assert ds["status"] == "ready", ds
+    return {"ws": workspace["id"], "ds": ds["id"]}
+
+
+def test_customer_question_runs_segmentation(user_client, orders_shop):
+    reply = ask(user_client, "مين العملاء اللي بطلوا يشتروا؟", locale="ar")
+    r = reply["response"]
+    assert r["intent"] == "customer_analysis" and r["status"] == "completed"
+    assert "segment_customers" in step_names(reply)
+    assert any(s["kind"] == "table" for s in r["sections"])
+    assert "صدقت" in r["summary"]  # the rule's evaluation is part of the answer
+
+
+def test_pairs_question_reports_refusal_for_single_line_invoices(user_client, shop):
+    reply = ask(user_client, "Which products are bought together?", locale="en")
+    r = reply["response"]
+    assert r["intent"] == "product_associations" and r["status"] == "completed"
+    assert "order (invoice) number" in r["summary"]
+    assert not any(s["kind"] == "table" for s in r["sections"])
+
+
+def test_pairs_question_on_orders(user_client, orders_shop, mock_llm):
+    reply = ask(user_client, "What products do people buy together?", locale="en")
+    r = reply["response"]
+    assert r["status"] == "completed" and r["verification"]["status"] in ("verified", "rejected_fallback", "deterministic")
+    table = next(s for s in r["sections"] if s["kind"] == "table")
+    assert {"if_bought", "also_bought", "confidence_pct", "verdict"} <= set(table["items"][0])
+
+
+def test_reorder_asks_for_budget_then_solves(user_client, orders_shop):
+    first = ask(user_client, "what should I order for 30 days?", locale="en")["response"]
+    assert first["status"] == "needs_input" and first["error_code"] == "reorder_budget_required"
+    reply = ask(user_client, "What should I order with 20,000 EGP for 30 days?", locale="en")
+    r = reply["response"]
+    assert r["intent"] == "reorder_plan" and r["status"] == "completed"
+    assert "proved this plan is the best" in r["summary"]
+    tiny = ask(user_client, "reorder plan with 50 EGP", locale="en")["response"]
+    assert tiny["status"] == "completed" and "50 EGP" in tiny["summary"]

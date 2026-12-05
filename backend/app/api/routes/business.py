@@ -28,6 +28,7 @@ from app.schemas.business import (
 from app.services import business as svc
 from app.tools.data_analysis.ingest import UploadRejected
 from app.tools.data_analysis.mapping import ROLES
+from app.tools.data_analysis.reorder import ReorderInput
 from app.tools.data_analysis.scenario import ScenarioInput
 
 router = APIRouter(prefix="/business", tags=["business"])
@@ -197,12 +198,47 @@ def analyse_scenario(
     return svc.run_scenario(db, user, dataset_id, body)
 
 
+@router.post(
+    "/datasets/{dataset_id}/analyses/customers",
+    response_model=AnalysisRunOut,
+    status_code=status.HTTP_201_CREATED,
+    description="RFM customer segments and customers overdue against their own purchase rhythm, with a "
+    "time-ordered check of that rule. Needs a customer column; `status: rejected` explains what is missing.",
+)
+def analyse_customers(dataset_id: uuid.UUID, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    run, _ = svc.run_customers(db, user, dataset_id)
+    return run
+
+
+@router.post(
+    "/datasets/{dataset_id}/analyses/associations",
+    response_model=AnalysisRunOut,
+    status_code=status.HTTP_201_CREATED,
+    description="Products bought in the same order (support, confidence, lift), each checked on later orders. "
+    "Needs order id and product columns with multi-product orders.",
+)
+def analyse_associations(dataset_id: uuid.UUID, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    run, _ = svc.run_associations(db, user, dataset_id)
+    return run
+
+
+@router.post(
+    "/datasets/{dataset_id}/analyses/reorder",
+    response_model=AnalysisRunOut,
+    status_code=status.HTTP_201_CREATED,
+    description="Integer-programming reorder plan within a budget (HiGHS solver). The solver status is "
+    "returned; infeasible requests are reported, not silently relaxed. Nothing is ordered.",
+)
+def analyse_reorder(dataset_id: uuid.UUID, body: ReorderInput, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    return svc.run_reorder(db, user, dataset_id, body)
+
+
 @router.get("/workspaces/{workspace_id}/analyses", response_model=Page[AnalysisRunSummaryOut])
 def list_analyses(
     workspace_id: uuid.UUID,
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
-    kind: Literal["overview", "forecast", "scenario"] | None = None,
+    kind: Literal["overview", "forecast", "scenario", "customers", "associations", "reorder"] | None = None,
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
 ):

@@ -66,6 +66,9 @@ def test_writes_are_isolated(owner_setup, intruder):
     attempts = [
         ("POST", f"/api/v1/business/datasets/{s['ds']}/analyses/overview", None),
         ("POST", f"/api/v1/business/datasets/{s['ds']}/scenarios", {"price_change_pct": 5}),
+        ("POST", f"/api/v1/business/datasets/{s['ds']}/analyses/customers", None),
+        ("POST", f"/api/v1/business/datasets/{s['ds']}/analyses/associations", None),
+        ("POST", f"/api/v1/business/datasets/{s['ds']}/analyses/reorder", {"budget": 1000}),
         ("PUT", f"/api/v1/business/datasets/{s['ds']}/mapping", {"mapping": {"date": "x"}}),
         ("DELETE", f"/api/v1/business/datasets/{s['ds']}", None),
         ("PATCH", f"/api/v1/business/recommendations/{s['rec']}", {"status": "accepted"}),

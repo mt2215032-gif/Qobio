@@ -288,7 +288,16 @@ def platform_help(ctx: AgentContext) -> None:
         "t_capabilities",
         [
             {"type": "capability", "text": ctx.tr(k)}
-            for k in ("cap_business", "cap_forecast", "cap_scenario", "cap_gap", "cap_opps")
+            for k in (
+                "cap_business",
+                "cap_forecast",
+                "cap_scenario",
+                "cap_customers",
+                "cap_pairs",
+                "cap_reorder",
+                "cap_gap",
+                "cap_opps",
+            )
         ],
     )
     ctx.next_step("a_upload", "/business")

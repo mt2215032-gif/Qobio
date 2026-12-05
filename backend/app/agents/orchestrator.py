@@ -22,7 +22,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
-from app.agents import business_agents, career_agents
+from app.agents import business_agents, career_agents, intelligence_agents
 from app.agents.contracts import AgentResponse, NeedsInput, RoutingDecision, Section, StepTrace
 from app.agents.intent import classify
 from app.agents.runtime import AgentContext, Step
@@ -35,7 +35,11 @@ from app.models import AgentWorkflow, Conversation, User, WorkflowEvent
 
 logger = logging.getLogger("qubico.orchestrator")
 
-WORKFLOWS: dict[str, list[Step]] = {**business_agents.WORKFLOWS, **career_agents.WORKFLOWS}
+WORKFLOWS: dict[str, list[Step]] = {
+    **business_agents.WORKFLOWS,
+    **intelligence_agents.WORKFLOWS,
+    **career_agents.WORKFLOWS,
+}
 
 
 def plan(routing: RoutingDecision, llm_available: bool) -> list[Step]:

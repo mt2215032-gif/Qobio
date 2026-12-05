@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 
+from app.agents.intelligence_agents import extract_reorder
 from app.agents.intent import classify_by_rules
 from app.agents.scenario_params import extract_scenario
 from app.agents.verification import verify_text
@@ -38,3 +39,19 @@ def test_scenario_extraction(case):
 @pytest.mark.parametrize("case", VERIFY["cases"], ids=lambda c: c["text"][:40])
 def test_verifier(case):
     assert verify_text(case["text"], VERIFY["facts"])["ok"] is case["ok"]
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("What should I order with 15,000 EGP?", {"budget": 15000.0}),
+        ("عندي ميزانية البضاعة 20 ألف، أطلب إيه؟", {"budget": 20000.0}),
+        ("خطة شراء بـ ١٥٠٠٠ جنيه لمدة ٤٥ يوم", {"budget": 15000.0, "horizon_days": 45}),
+        ("reorder plan for 2 weeks, budget 8k", {"budget": 8000.0, "horizon_days": 14}),
+        ("what should I order for 30 days?", {"horizon_days": 30}),
+        ("what should I order", {}),
+        ("raise stock 10% with 5000", {"budget": 5000.0}),
+    ],
+)
+def test_reorder_parameter_extraction(text, expected):
+    assert extract_reorder(text) == expected

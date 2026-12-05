@@ -20,7 +20,7 @@ Base path `/api/v1`. Full interactive reference (OpenAPI): `/api/v1/docs`.
 | `/auth` | `csrf`, `register`, `login`, `logout`, `config`, `password-reset/request`, `password-reset/confirm` |
 | `/users` | `GET/PATCH /me`, `POST /me/password`, `GET /me/export` (JSON), `DELETE /me` (password required) |
 | `/career` | `roles`, `skills`, `profile`, `my-skills` (PUT replaces all), `gap?role=`, `plans` (`replace_active` to replace), `plan-items/{id}`, `opportunities`, `progress` |
-| `/business` | `workspaces`, `workspaces/{id}/datasets` (multipart `file`), `datasets/{id}` (+ `/preview`, `/mapping`), `datasets/{id}/analyses/overview`, `/analyses/forecast`, `/scenarios`, `workspaces/{id}/analyses`, `analyses/{id}`, `workspaces/{id}/recommendations`, `recommendations/{id}`, `mapping-roles` |
+| `/business` | `workspaces`, `workspaces/{id}/datasets` (multipart `file`), `datasets/{id}` (+ `/preview`, `/mapping`), `datasets/{id}/analyses/overview`, `/analyses/forecast`, `/analyses/customers`, `/analyses/associations`, `/analyses/reorder` (body: `budget`, `horizon_days`, `objective`, `min_coverage_pct`), `/scenarios`, `workspaces/{id}/analyses`, `analyses/{id}`, `workspaces/{id}/recommendations`, `recommendations/{id}`, `mapping-roles` |
 | `/assistant` | `POST /messages`, `conversations` (list, get, delete one or all), `workflows/{id}`, `capabilities` |
 | health | `GET /health`, `GET /ready` (checks the database) |
 

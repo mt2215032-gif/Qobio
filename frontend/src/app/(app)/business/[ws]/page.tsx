@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { type ReactNode, Suspense, useEffect, useState } from "react";
+import { CustomersView } from "@/components/business/customers";
 import { DataTab } from "@/components/business/data";
 import { ForecastView } from "@/components/business/forecast";
 import { OverviewView } from "@/components/business/overview";
+import { PairsView } from "@/components/business/pairs";
 import { Recommendations } from "@/components/business/recommendations";
+import { ReorderPanel } from "@/components/business/reorder";
 import { ScenarioPanel, ScenarioView } from "@/components/business/scenario";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, EmptyState, PageHeader } from "@/components/ui/card";
@@ -17,12 +20,32 @@ import { fmtDate } from "@/lib/format";
 import { useAction, useApi } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 import type { MessageKey } from "@/lib/i18n/en";
-import type { AnalysisRun, AnalysisSummary, Dataset, ForecastResult, OverviewResult, Page, Recommendation, ScenarioResult, Workspace } from "@/lib/types";
+import type {
+  AnalysisRun,
+  AnalysisSummary,
+  AssociationsResult,
+  CustomersResult,
+  Dataset,
+  ForecastResult,
+  OverviewResult,
+  Page,
+  Recommendation,
+  ReorderResult,
+  ScenarioResult,
+  Workspace,
+} from "@/lib/types";
 
-const TABS = ["data", "analysis", "forecast", "scenarios"] as const;
+const TABS = ["data", "analysis", "customers", "pairs", "forecast", "scenarios", "reorder"] as const;
 type Tab = (typeof TABS)[number];
 type Kind = AnalysisRun["kind"];
-const TAB_FOR: Record<Kind, Tab> = { overview: "analysis", forecast: "forecast", scenario: "scenarios" };
+const TAB_FOR: Record<Kind, Tab> = {
+  overview: "analysis",
+  forecast: "forecast",
+  scenario: "scenarios",
+  customers: "customers",
+  associations: "pairs",
+  reorder: "reorder",
+};
 
 export default function WorkspacePage() {
   return (
@@ -119,8 +142,11 @@ function WorkspaceView() {
         tabs={[
           { key: "data", label: t("biz.tab_data") },
           { key: "analysis", label: t("biz.tab_analysis") },
+          { key: "customers", label: t("biz.tab_customers") },
+          { key: "pairs", label: t("biz.tab_pairs") },
           { key: "forecast", label: t("biz.tab_forecast") },
           { key: "scenarios", label: t("biz.tab_scenarios") },
+          { key: "reorder", label: t("biz.tab_reorder") },
         ]}
       />
       {datasets.error && <ErrorNotice error={datasets.error} onRetry={datasets.reload} className="mb-4" />}
@@ -152,6 +178,33 @@ function WorkspaceView() {
           {effectiveTab === "analysis" && <AnalysisTab key={`${dataset.id}-${runId}`} ws={w} dataset={dataset} runId={runId} />}
           {effectiveTab === "forecast" && <ForecastTab key={`${dataset.id}-${runId}`} ws={w} dataset={dataset} runId={runId} />}
           {effectiveTab === "scenarios" && <ScenariosTab key={`${dataset.id}-${runId}`} ws={w} dataset={dataset} runId={runId} />}
+          {effectiveTab === "customers" && (
+            <RunTab<CustomersResult>
+              key={`${dataset.id}-${runId}`}
+              ws={w}
+              dataset={dataset}
+              runId={runId}
+              kind="customers"
+              path="customers"
+              lead={t("cu.lead")}
+              label={t("cu.run")}
+              render={(r) => <CustomersView result={r} />}
+            />
+          )}
+          {effectiveTab === "pairs" && (
+            <RunTab<AssociationsResult>
+              key={`${dataset.id}-${runId}`}
+              ws={w}
+              dataset={dataset}
+              runId={runId}
+              kind="associations"
+              path="associations"
+              lead={t("pa.lead")}
+              label={t("pa.run")}
+              render={(r) => <PairsView result={r} />}
+            />
+          )}
+          {effectiveTab === "reorder" && <ReorderTab key={`${dataset.id}-${runId}`} ws={w} dataset={dataset} runId={runId} />}
         </>
       )}
     </>
@@ -291,4 +344,58 @@ function ScenariosTab({ ws, dataset, runId }: { ws: Workspace; dataset: Dataset;
 
 function ScenarioPanelReadOnly({ run }: { run: AnalysisRun<ScenarioResult> }) {
   return <ScenarioView result={run.result} />;
+}
+
+/** A tab for an analysis that takes no parameters: lead text, run button, latest result. */
+function RunTab<R>({
+  ws,
+  dataset,
+  runId,
+  kind,
+  path,
+  lead,
+  label,
+  render,
+}: {
+  ws: Workspace;
+  dataset: Dataset;
+  runId: string | null;
+  kind: Kind;
+  path: string;
+  lead: string;
+  label: string;
+  render: (result: R) => ReactNode;
+}) {
+  const { t } = useI18n();
+  const { run, setRun, error, loading } = useRun<R>(ws.id, dataset.id, kind, runId);
+  const go = useAction(() => api<AnalysisRun<R>>(`/business/datasets/${dataset.id}/analyses/${path}`, { method: "POST" }));
+  return (
+    <>
+      <p className="mb-4 max-w-3xl text-ink-soft">{lead}</p>
+      <RunBar
+        label={label}
+        dataset={dataset}
+        run={run}
+        readOnly={ws.role === "viewer"}
+        pending={go.pending}
+        onRun={async () => {
+          const r = await go.run();
+          if (r) setRun(r);
+        }}
+      />
+      <ErrorNotice error={go.error ?? error} className="mb-4" />
+      {loading ? <Loading /> : run ? render(run.result) : <EmptyState title={t("biz.history_empty")} />}
+    </>
+  );
+}
+
+function ReorderTab({ ws, dataset, runId }: { ws: Workspace; dataset: Dataset; runId: string | null }) {
+  const { run, error, loading } = useRun<ReorderResult>(ws.id, dataset.id, "reorder", runId);
+  if (loading) return <Loading />;
+  return (
+    <>
+      <ErrorNotice error={error} className="mb-4" />
+      <ReorderPanel key={run?.id ?? "new"} datasetId={dataset.id} currency={ws.currency} initial={run ?? undefined} readOnly={ws.role === "viewer"} />
+    </>
+  );
 }

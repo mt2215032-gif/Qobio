@@ -10,4 +10,6 @@ python-multipart>=0.0.9
 pandas>=2.2
 numpy>=1.26
 openpyxl>=3.1
+# HiGHS MILP solver (scipy.optimize.milp) for the reorder optimizer; reports solver status.
+scipy>=1.13
 anthropic>=0.40

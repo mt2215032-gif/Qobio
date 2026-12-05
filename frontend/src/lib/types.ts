@@ -169,11 +169,158 @@ export type ScenarioResult =
     }
   | { status: "rejected"; reason: string };
 
+type Rejected = { status: "rejected"; reason: string; explanation?: string; currency?: string; [key: string]: unknown };
+
+export type CustomerSegment = {
+  segment: "champions" | "loyal" | "new_or_occasional" | "at_risk" | "hibernating" | "regular";
+  customers: number;
+  share_pct: number | null;
+  revenue: number;
+  revenue_share_pct: number | null;
+  median_recency_days: number | null;
+  median_frequency: number | null;
+};
+export type LapsingEvaluation =
+  | {
+      status: "ok";
+      cutoff: string;
+      holdout_days: number;
+      eligible_customers: number;
+      flagged: number;
+      did_not_return: number;
+      base_rate_pct: number | null;
+      precision_pct: number | null;
+      recall_pct: number | null;
+    }
+  | { status: "not_evaluated"; reason: string; required_days?: number; days?: number; eligible?: number };
+export type CustomersResult =
+  | {
+      status: "ok";
+      currency: string;
+      as_of: string;
+      frequency_basis: "orders" | "purchase_days";
+      totals: {
+        customers: number;
+        revenue: number;
+        repeat_customers: number;
+        repeat_share_pct: number | null;
+        top_10pct_revenue_share_pct: number | null;
+        rows_without_customer: number;
+      };
+      segments: CustomerSegment[];
+      lapsing: {
+        eligible_customers: number;
+        overdue_customers: number;
+        overdue_revenue: number;
+        overdue_revenue_share_pct: number | null;
+        top_overdue: {
+          customer: string;
+          segment: CustomerSegment["segment"];
+          purchases: number;
+          revenue: number;
+          last_purchase: string;
+          days_silent: number;
+          usual_gap_days: number | null;
+        }[];
+        evaluation: LapsingEvaluation;
+      };
+    }
+  | Rejected;
+
+export type PairRule = {
+  if_bought: string;
+  also_bought: string;
+  orders_together: number;
+  support_pct: number;
+  confidence_pct: number;
+  baseline_pct: number;
+  lift: number;
+  holdout: { orders_with_first: number; confidence_pct: number | null; baseline_pct: number | null };
+  holdout_verdict: "held_up" | "did_not_hold_up" | "too_few_holdout_orders";
+  suggested_availability: "in_stock" | "out_of_stock" | "unknown" | "sold_recently" | "not_sold_recently";
+};
+export type AssociationsResult =
+  | {
+      status: "ok";
+      currency: string;
+      orders: number;
+      multi_item_orders: number;
+      multi_item_share_pct: number | null;
+      avg_products_per_order: number;
+      training_orders: number;
+      holdout_orders: number;
+      holdout_from: string | null;
+      rules_found: number;
+      rules: PairRule[];
+      held_up: number;
+      thresholds: { min_orders_together: number; min_lift: number };
+    }
+  | Rejected;
+
+export type ReorderParams = {
+  budget: number;
+  horizon_days: number;
+  objective: "gross_profit" | "revenue";
+  min_coverage_pct: number;
+};
+export type ReorderLine = {
+  product: string;
+  order_units: number;
+  need_units: number;
+  unit_cost: number;
+  unit_price: number;
+  spend: number;
+  stock: number;
+  daily_demand: number;
+  days_of_cover_after: number | null;
+  expected_gross_profit: number;
+  margin_per_unit: number;
+  ran_out_recently: boolean;
+};
+type ReorderCommon = {
+  currency: string;
+  parameters: ReorderParams;
+  excluded: Record<"no_recent_sales" | "stock_covers_horizon" | "missing_cost", { count: number; products: string[] }>;
+  budget_to_cover_all_need?: number;
+  budget_for_minimum_coverage?: number;
+  solver?: { name: string; status: string; message: string };
+};
+export type ReorderResult =
+  | (ReorderCommon & {
+      status: "ok";
+      solver_status: string;
+      nothing_to_order: true;
+      plan: [];
+    })
+  | (ReorderCommon & {
+      status: "ok";
+      solver_status: string;
+      optimal: boolean;
+      nothing_to_order: false;
+      summary: {
+        products_considered: number;
+        products_ordered: number;
+        units_ordered: number;
+        need_units: number;
+        need_covered_pct: number | null;
+        spend: number;
+        budget: number;
+        budget_left: number;
+        objective_value: number;
+        expected_gross_profit: number;
+        products_sold_at_or_below_cost: string[];
+      };
+      plan: ReorderLine[];
+      budget_sensitivity: { budget: number; solver_status: string; objective_value: number | null; spend: number | null }[];
+    })
+  | (Rejected & Partial<ReorderCommon>);
+
+export type AnalysisKind = "overview" | "forecast" | "scenario" | "customers" | "associations" | "reorder";
 export type AnalysisRun<R = unknown> = {
   id: string;
   workspace_id: string;
   dataset_id: string;
-  kind: "overview" | "forecast" | "scenario";
+  kind: AnalysisKind;
   status: "completed" | "failed" | "rejected";
   parameters: Record<string, unknown>;
   result: R;

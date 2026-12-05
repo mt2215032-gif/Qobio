@@ -6,9 +6,11 @@ Arabic-first (Egyptian Arabic, with English) assistant for two groups:
   a staged learning plan with curated resources, and a tracker for opportunities the user adds.
 - **Business** — small shops: upload a CSV/XLSX sales file, check data quality, confirm column
   mapping, then get sales/profit/inventory analysis, a backtested revenue forecast, what-if
-  scenarios and recommendations the owner can accept, reject or annotate.
+  scenarios, customer segments with an evaluated "overdue customer" rule, products bought
+  together (checked on later orders), a budget-constrained reorder plan solved as an integer
+  program, and recommendations the owner can accept, reject or annotate.
 
-Every number is computed by deterministic Python (pandas). The language model, when configured,
+Every number is computed by deterministic Python (pandas; SciPy's HiGHS solver for the reorder plan). The language model, when configured,
 only writes explanations, and those are checked against the computed figures before they are shown.
 With no model configured the product still works fully, using templates.
 
@@ -22,7 +24,13 @@ docker compose up --build
 ```
 
 Open http://localhost:3000. The browser talks only to the web app; `/api/*` is proxied to the API.
-A synthetic demo file to upload is in `backend/demo/demo_sales_synthetic.csv` (generated, not real data).
+Two synthetic demo files (generated, not real data) are in `backend/demo/`:
+`demo_sales_synthetic.csv` (one line per invoice, Arabic headers) for sales, profit, inventory and
+forecasts, and `demo_orders_synthetic.csv` (multi-line orders with customer IDs and stock) for the
+Customers, Bought together and Reorder plan tabs.
+
+The audit against the full product brief and the order of upcoming work are in
+[`docs/audit-and-plan.md`](docs/audit-and-plan.md).
 
 ## Local development
 

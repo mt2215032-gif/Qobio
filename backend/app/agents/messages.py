@@ -242,6 +242,139 @@ _M: dict[str, dict[str, str]] = {
     "method_moving_average_4": {"en": "4-period moving average", "ar": "متوسط آخر 4 فترات"},
     "method_linear_trend": {"en": "linear trend", "ar": "اتجاه خطي"},
     "method_seasonal_naive": {"en": "same period last year", "ar": "نفس الفترة السنة اللي فاتت"},
+    # ---- customers
+    "customers_summary": {
+        "en": "As of {as_of}: {customers} customers. {overdue} regular customers are overdue against their own buying rhythm; together they brought {overdue_share}% of revenue.",
+        "ar": "لحد {as_of}: عندك {customers} عميل. {overdue} عميل منتظم متأخرين عن عادتهم في الشراء، ودول جابوا مع بعض {overdue_share}% من الإيرادات.",
+    },
+    "customers_eval": {
+        "en": " Checked on past data (cutoff {cutoff}), the overdue rule was right {precision}% of the time, against {base}% for any customer.",
+        "ar": " لما جربنا القاعدة على بيانات قديمة (لحد {cutoff})، صدقت {precision}% من المرات، مقابل {base}% لأي عميل.",
+    },
+    "customers_not_evaluated": {
+        "en": " The overdue rule could not be checked on past data yet (not enough history), so treat the list as a prompt to look, not a prediction.",
+        "ar": " مقدرناش نجرب القاعدة على بيانات قديمة (التاريخ مش كفاية)، فاعتبر القايمة دعوة للمراجعة مش توقع.",
+    },
+    "customers_rejected": {
+        "en": "I can't analyse customers in this file: {reason}",
+        "ar": "مش هقدر أحلل العملاء في الملف ده: {reason}",
+    },
+    "r_no_customer_column": {
+        "en": "it has no column that identifies the customer on each sale.",
+        "ar": "مفيهوش عمود بيحدد العميل في كل عملية بيع.",
+    },
+    "r_too_few_customers": {
+        "en": "it identifies only {n} customers; segmentation needs at least {need}.",
+        "ar": "فيه {n} عميل بس، والتقسيم محتاج {need} على الأقل.",
+    },
+    "seg_champions": {"en": "Champions", "ar": "الأبطال"},
+    "seg_loyal": {"en": "Loyal", "ar": "الأوفياء"},
+    "seg_new_or_occasional": {"en": "New or occasional", "ar": "جداد أو على فترات"},
+    "seg_at_risk": {"en": "At risk", "ar": "معرضين نخسرهم"},
+    "seg_hibernating": {"en": "Hibernating", "ar": "نايمين"},
+    "seg_regular": {"en": "Regular", "ar": "عاديين"},
+    "t_segments": {"en": "Customer segments", "ar": "شرائح العملاء"},
+    "t_overdue": {"en": "Overdue regular customers (highest spend first)", "ar": "عملاء منتظمين متأخرين (الأعلى شراءً الأول)"},
+    "lim_overdue": {
+        "en": "Overdue does not mean lost: customers may be travelling or buying on a longer cycle. Only purchase behaviour is used, no personal attributes.",
+        "ar": "التأخير مش معناه إن العميل راح: ممكن يكون مسافر أو بيشتري على فترات أطول. التحليل بيستخدم سلوك الشراء بس، من غير أي بيانات شخصية.",
+    },
+    "lim_segments_relative": {
+        "en": "Segments are relative to this file (scores 1–5 by rank), not an external standard.",
+        "ar": "الشرائح نسبية للملف ده (درجات من 1 لـ 5 حسب الترتيب)، مش معيار خارجي.",
+    },
+    # ---- associations
+    "pairs_summary": {
+        "en": "Across {orders} orders ({multi}% with more than one product), {held} product pairs held up on later orders. Strongest: of orders with “{a}”, {conf}% also had “{b}”, against {base}% of all orders.",
+        "ar": "في {orders} طلب ({multi}% فيهم أكتر من منتج)، {held} زوج منتجات النمط بتاعهم اتكرر في الطلبات الأحدث. الأقوى: من الطلبات اللي فيها «{a}»، {conf}% كان فيها «{b}»، مقابل {base}% من كل الطلبات.",
+    },
+    "pairs_none": {
+        "en": "Across {orders} orders, no product pair was bought together clearly more often than chance and held up on later orders.",
+        "ar": "في {orders} طلب، مفيش زوج منتجات اتشروا مع بعض أكتر من الصدفة بشكل واضح واتكرر في الطلبات الأحدث.",
+    },
+    "pairs_rejected": {
+        "en": "I can't find products bought together in this file: {reason}",
+        "ar": "مش هقدر ألاقي منتجات بتتشري مع بعض في الملف ده: {reason}",
+    },
+    "r_missing_order_columns": {
+        "en": "it needs an order (invoice) number and a product on each line.",
+        "ar": "محتاج رقم طلب (فاتورة) ومنتج في كل سطر.",
+    },
+    "r_too_few_orders": {
+        "en": "it has {n} orders; at least {need} are needed.",
+        "ar": "فيه {n} طلب بس، ومحتاج {need} على الأقل.",
+    },
+    "r_too_few_multi_item_orders": {
+        "en": "only {n} orders contain more than one product (at least {need} needed). If each line has its own invoice number, there are no baskets to compare.",
+        "ar": "{n} طلب بس فيهم أكتر من منتج (محتاج {need} على الأقل). لو كل سطر ليه رقم فاتورة لوحده، يبقى مفيش سلات نقارنها.",
+    },
+    "verdict_held_up": {"en": "Held up", "ar": "اتكرر"},
+    "verdict_did_not_hold_up": {"en": "Did not hold up", "ar": "متكررش"},
+    "verdict_too_few_holdout_orders": {"en": "Too few later orders", "ar": "طلبات أحدث قليلة"},
+    "avail_in_stock": {"en": "In stock", "ar": "متوفر"},
+    "avail_out_of_stock": {"en": "Out of stock", "ar": "خلصان"},
+    "avail_unknown": {"en": "Unknown", "ar": "مش معروف"},
+    "avail_sold_recently": {"en": "Sold recently", "ar": "اتباع مؤخرًا"},
+    "avail_not_sold_recently": {"en": "Not sold recently", "ar": "متباعش مؤخرًا"},
+    "t_pairs": {"en": "Products bought together", "ar": "منتجات بتتشري مع بعض"},
+    "lim_pairs": {
+        "en": "Bought together does not mean one causes the other. Placing or suggesting them together is a test to try, not a guaranteed increase. Check both margins before any bundle discount.",
+        "ar": "إنهم بيتشروا مع بعض مش معناه إن واحد بيبيع التاني. حطهم جنب بعض أو اقترحهم كتجربة، مش زيادة مضمونة. وراجع هامش الاتنين قبل أي خصم باقة.",
+    },
+    # ---- reorder
+    "reorder_budget_required": {
+        "en": "Tell me your purchasing budget, for example “what should I order with 20,000 EGP?”, or use the reorder form.",
+        "ar": "قولّي ميزانية الشراء، مثلًا «أطلب إيه بـ 20 ألف جنيه؟»، أو استخدم نموذج خطة الشراء.",
+    },
+    "reorder_summary": {
+        "en": "With a budget of {budget} {currency} over {days} days: order {units} units of {products} products for {spend} {currency}, covering {covered}% of the expected shortfall. Estimated gross profit on those units: {gp} {currency}.",
+        "ar": "بميزانية {budget} {currency} لمدة {days} يوم: اطلب {units} وحدة من {products} منتج بـ {spend} {currency}، وده بيغطي {covered}% من النقص المتوقع. مجمل الربح التقديري على الوحدات دي: {gp} {currency}.",
+    },
+    "reorder_optimal": {
+        "en": " The solver proved this plan is the best possible under these estimates and constraints.",
+        "ar": " الـ solver أثبت إن الخطة دي أحسن حاجة ممكنة بالتقديرات والقيود دي.",
+    },
+    "reorder_not_optimal": {
+        "en": " The solver stopped before proving this plan is the best ({status}); it is feasible but may not be optimal.",
+        "ar": " الـ solver وقف قبل ما يثبت إن الخطة دي الأحسن ({status})؛ هي ممكنة بس ممكن متكونش الأفضل.",
+    },
+    "reorder_nothing": {
+        "en": "Current stock covers the expected sales of every product for the next {days} days, so nothing needs ordering.",
+        "ar": "المخزون الحالي مغطي المبيعات المتوقعة لكل المنتجات في الـ {days} يوم الجايين، فمفيش حاجة محتاجة تتطلب.",
+    },
+    "reorder_infeasible": {
+        "en": "The budget of {budget} {currency} cannot pay for the minimum coverage you asked for; that needs {need} {currency}. Raise the budget or lower the minimum.",
+        "ar": "ميزانية {budget} {currency} مش كفاية للحد الأدنى من التغطية اللي طلبته؛ ده محتاج {need} {currency}. زوّد الميزانية أو قلّل الحد الأدنى.",
+    },
+    "reorder_rejected": {
+        "en": "I can't build a reorder plan from this file: it needs product, quantity, stock on hand and cost columns. Missing: {missing}.",
+        "ar": "مش هقدر أعمل خطة شراء من الملف ده: محتاج أعمدة المنتج والكمية والمخزون والتكلفة. الناقص: {missing}.",
+    },
+    "t_reorder": {"en": "Suggested order", "ar": "الطلبية المقترحة"},
+    "t_reorder_numbers": {"en": "Plan totals", "ar": "إجماليات الخطة"},
+    "lim_reorder_demand": {
+        "en": "Demand is estimated from the last 28 days of sales; products that ran out sold less than customers wanted.",
+        "ar": "الطلب متقدر من مبيعات آخر 28 يوم؛ المنتجات اللي خلصت اتباع منها أقل من اللي الزباين كانوا عايزينه.",
+    },
+    "lim_reorder_scope": {
+        "en": "Supplier lead time, minimum order quantities, pack sizes, shelf life and storage space are not included. Nothing is ordered automatically.",
+        "ar": "مدة توريد المورد والحد الأدنى للطلب وحجم الكرتونة ومدة الصلاحية ومساحة التخزين مش داخلين في الحساب. ومفيش أي طلب بيتعمل تلقائي.",
+    },
+    "a_customers": {"en": "Open customer analysis", "ar": "افتح تحليل العملاء"},
+    "a_pairs": {"en": "Open products bought together", "ar": "افتح المنتجات اللي بتتشري مع بعض"},
+    "a_reorder": {"en": "Open reorder planner", "ar": "افتح خطة الشراء"},
+    "cap_customers": {
+        "en": "Customer segments and customers who are overdue against their own buying rhythm (needs a customer column).",
+        "ar": "شرائح العملاء والعملاء المتأخرين عن عادتهم في الشراء (محتاج عمود للعميل).",
+    },
+    "cap_pairs": {
+        "en": "Products bought together in the same order, checked on later orders (needs order numbers).",
+        "ar": "المنتجات اللي بتتشري في نفس الطلب، ومتجربة على طلبات أحدث (محتاج أرقام الطلبات).",
+    },
+    "cap_reorder": {
+        "en": "A reorder plan within your budget, solved mathematically (needs stock and cost columns).",
+        "ar": "خطة شراء في حدود ميزانيتك، محسوبة رياضيًا (محتاج أعمدة المخزون والتكلفة).",
+    },
 }
 
 

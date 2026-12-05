@@ -88,6 +88,58 @@
   {
    "text": "How do I upload my sales file?",
    "intent": "platform_help"
+  },
+  {
+   "text": "مين أحسن عملائي؟",
+   "intent": "customer_analysis"
+  },
+  {
+   "text": "في زباين مبقوش بيشتروا مني، مين هما؟",
+   "intent": "customer_analysis"
+  },
+  {
+   "text": "Show me my customer segments",
+   "intent": "customer_analysis"
+  },
+  {
+   "text": "Who are my inactive customers?",
+   "intent": "customer_analysis"
+  },
+  {
+   "text": "قسّم العملاء حسب الشراء",
+   "intent": "customer_analysis"
+  },
+  {
+   "text": "What products do people buy together?",
+   "intent": "product_associations"
+  },
+  {
+   "text": "اعملي باقات من المنتجات اللي بتتباع سوا",
+   "intent": "product_associations"
+  },
+  {
+   "text": "cross sell ideas for my shop",
+   "intent": "product_associations"
+  },
+  {
+   "text": "إيه المنتجات اللي بيتشتروا مع بعض في نفس الفاتورة؟",
+   "intent": "product_associations"
+  },
+  {
+   "text": "I have 10000 EGP, what should I order this month?",
+   "intent": "reorder_plan"
+  },
+  {
+   "text": "اعملي خطة شراء للبضاعة بـ 25 ألف",
+   "intent": "reorder_plan"
+  },
+  {
+   "text": "How much should I order of each product with a 5k stock budget?",
+   "intent": "reorder_plan"
+  },
+  {
+   "text": "أطلب إيه من المورد بميزانية الشراء 8000؟",
+   "intent": "reorder_plan"
   }
  ],
  "note": "focus null means a general sales overview."

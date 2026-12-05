@@ -8,7 +8,7 @@ import { hasKey, useI18n } from "@/lib/i18n";
 import type { MessageKey } from "@/lib/i18n/en";
 import type { OverviewResult } from "@/lib/types";
 
-function Kpi({ label, value, note, tone }: { label: string; value: string; note?: string; tone?: "good" | "bad" }) {
+export function Kpi({ label, value, note, tone }: { label: string; value: string; note?: string; tone?: "good" | "bad" }) {
   return (
     <div className="rounded-[var(--radius-card)] border border-line bg-raised p-4 shadow-[var(--shadow-card)]">
       <p className="text-sm text-ink-muted">{label}</p>

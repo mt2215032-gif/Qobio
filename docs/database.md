@@ -7,6 +7,7 @@ PostgreSQL 16. **The schema is hand-written SQL** and is the source of truth:
 | `backend/db/sql/001_schema.sql` | 24 tables, constraints (CHECK, UNIQUE, foreign keys with explicit `ON DELETE`), indexes |
 | `backend/db/sql/001_schema_down.sql` | Reverses 001 |
 | `backend/db/sql/002_reference_data.sql` | Career reference data: 5 roles, 26 skills, 40 role requirements, 25 learning resources |
+| `backend/db/sql/003_more_analysis_kinds.sql` (+ `_down`) | Widens `analysis_runs.kind` to `customers`, `associations`, `reorder` (revision 0003) |
 
 Alembic is only the runner. Each revision in `backend/db/migrations/versions/` calls
 `run_sql_file(...)` on one of these files, so `alembic upgrade head` / `downgrade` keep the

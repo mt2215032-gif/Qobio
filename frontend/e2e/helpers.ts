@@ -3,6 +3,7 @@ import path from "node:path";
 
 // Synthetic, seeded demo data with Arabic headers (backend/demo/generate_demo_sales.py). Not real business data.
 export const SAMPLE_CSV = path.resolve(__dirname, "../../backend/demo/demo_sales_synthetic.csv");
+export const ORDERS_CSV = path.resolve(__dirname, "../../backend/demo/demo_orders_synthetic.csv");
 export const BASE_URL = process.env.E2E_BASE_URL ?? "http://127.0.0.1:3000";
 export const PASSWORD = "e2e-pass-12345";
 
